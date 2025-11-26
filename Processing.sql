@@ -52,24 +52,6 @@ WHERE TRY_TO_DATE(check_out_date) < TRY_TO_DATE(check_in_date);
 SELECT DISTINCT booking_status
 FROM BRONZE_HOTEL_BOOKINGS;
 
-CREATE OR REPLACE TABLE GOLD_BOOKINGS_CLEAN AS
-SELECT
-    booking_id,
-    hotel_id,
-    hotel_city,
-    customer_id,
-    customer_name,
-    customer_email,
-    check_in_date,
-    check_out_date,
-    DATEDIFF('day', check_in_date, check_out_date) AS stay_nights,
-    room_type,
-    num_guests,
-    total_amount,
-    currency,
-    booking_status
-FROM SILVER_HOTEL_BOOKINGS;
-
 
 CREATE OR REPLACE TABLE SILVER_HOTEL_BOOKINGS (
     booking_id VARCHAR,
@@ -143,7 +125,6 @@ SELECT
     customer_email,
     check_in_date,
     check_out_date,
-    DATEDIFF('day', check_in_date, check_out_date) AS stay_nights,
     room_type,
     num_guests,
     total_amount,
@@ -155,9 +136,7 @@ CREATE OR REPLACE TABLE GOLD_AGG_DAILY_BOOKINGS AS
 SELECT
     check_in_date AS date,
     COUNT(*) AS total_bookings,
-    SUM(total_amount) AS total_revenue,
-    AVG(total_amount) AS avg_booking_value,
-    SUM(num_guests) AS total_guests
+    SUM(total_amount) AS total_revenue
 FROM GOLD_BOOKINGS_CLEAN
 GROUP BY check_in_date
 ORDER BY date;
@@ -165,10 +144,7 @@ ORDER BY date;
 CREATE OR REPLACE TABLE GOLD_AGG_HOTEL_CITY_SALES AS
 SELECT
     hotel_city,
-    COUNT(*) AS total_bookings,
     SUM(total_amount) AS total_revenue,
-    AVG(total_amount) AS avg_booking_value,
-    SUM(num_guests) AS total_guests
 FROM GOLD_BOOKINGS_CLEAN
 GROUP BY hotel_city
 ORDER BY total_revenue DESC;
